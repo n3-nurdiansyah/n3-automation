@@ -6,7 +6,7 @@ document.getElementById('fillBtn').addEventListener('click', async () => {
 
 function fillInputs() {
     document.querySelectorAll('input[type="text"]').forEach(input => {
-        input.value = 'oke';
+        input.value = 'k';
         input.dispatchEvent(new Event('input', { bubbles: true }));
     });
 }
@@ -17,12 +17,236 @@ document.getElementById('clickBtn').addEventListener('click', async () => {
     chrome.scripting.executeScript({ target: { tabId: tab.id }, func: clickViewBukti });
 });
 
+document.getElementById('autoApl02Btn').addEventListener('click', async () => {
+    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, func: autoClickViewBukti });
+});
+
 function clickViewBukti() {
-    const elements = document.querySelectorAll('button, a, input[type="button"], input[type="submit"]');
-    elements.forEach(el => {
-        const text = (el.innerText || el.value || '').trim().toLowerCase();
-        if (text.includes('view bukti')) el.click();
-    });
+    function prosesSatuTombol() {
+        const elements = Array.from(document.querySelectorAll('button, a, input[type="button"], input[type="submit"]'));
+        const viewBuktiBtns = elements.filter(el => {
+            const text = (el.innerText || el.value || '').trim().toLowerCase();
+            return text.includes('view bukti') && !el.dataset.clicked;
+        });
+
+        if (viewBuktiBtns.length === 0) {
+            // Cari tombol Selanjutnya dan klik
+            const btnSelanjutnya = Array.from(document.querySelectorAll('button')).find(
+                btn => (btn.textContent || '').trim().toLowerCase() === 'selanjutnya' && btn.classList.contains('btn-primary')
+            );
+            if (btnSelanjutnya) {
+                btnSelanjutnya.click();
+            } else {
+                console.log('Tombol Selanjutnya tidak ditemukan');
+            }
+            return;
+        }
+
+        // Ambil satu tombol
+        const btn = viewBuktiBtns[0];
+        btn.dataset.clicked = 'true';
+        btn.click();
+
+        // Tunggu 1.5 detik untuk memastikan pop up sudah selesai muncul/loading
+        setTimeout(() => {
+            // 1. Coba klik tombol Tutup secara eksplisit jika ditemukan
+            const btnTutup = Array.from(document.querySelectorAll('button')).find(
+                b => (b.textContent || '').trim().toLowerCase() === 'tutup'
+            );
+            if (btnTutup) {
+                btnTutup.click();
+            }
+
+            // 2. Aksi Fallback: Simulasikan klik di pojok kiri bawah (backdrop modal)
+            const x = 10;
+            const y = window.innerHeight - 10;
+            const elBackdrop = document.elementFromPoint(x, y);
+            if (elBackdrop) {
+                elBackdrop.click();
+                elBackdrop.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: x, clientY: y }));
+                elBackdrop.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: x, clientY: y }));
+            }
+
+            // 3. Aksi Fallback: Simulasikan tekan tombol ESC (sering dipakai menutup pop up)
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+            document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+
+            // Tunggu 1 detik lagi untuk memberikan waktu animasi pop up menghilang, lalu lanjut ke tombol berikutnya
+            setTimeout(() => {
+                prosesSatuTombol();
+            }, 1000);
+            
+        }, 1500);
+    }
+
+    prosesSatuTombol();
+}
+
+function autoClickViewBukti() {
+    function prosesSatuKali() {
+        const elements = Array.from(document.querySelectorAll('button, a, input[type="button"], input[type="submit"]'));
+        const viewBuktiBtns = elements.filter(el => {
+            const text = (el.innerText || el.value || '').trim().toLowerCase();
+            return text.includes('view bukti') && !el.dataset.clicked;
+        });
+
+        if (viewBuktiBtns.length > 0) {
+            const btn = viewBuktiBtns[0];
+            btn.dataset.clicked = 'true';
+            btn.click();
+
+            // Tunggu 1.5 detik untuk memastikan pop up sudah selesai muncul/loading
+            setTimeout(() => {
+                // 1. Coba klik tombol Tutup secara eksplisit jika ditemukan
+                const btnTutup = Array.from(document.querySelectorAll('button')).find(
+                    b => (b.textContent || '').trim().toLowerCase() === 'tutup'
+                );
+                if (btnTutup) {
+                    btnTutup.click();
+                }
+
+                // 2. Aksi Fallback: Simulasikan klik di pojok kiri bawah (backdrop modal)
+                const x = 10;
+                const y = window.innerHeight - 10;
+                const elBackdrop = document.elementFromPoint(x, y);
+                if (elBackdrop) {
+                    elBackdrop.click();
+                    elBackdrop.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: x, clientY: y }));
+                    elBackdrop.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: x, clientY: y }));
+                }
+
+                // 3. Aksi Fallback: Simulasikan tekan tombol ESC
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+                document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+
+                // Tunggu 1 detik lagi untuk memberikan waktu animasi pop up menghilang, lanjut proses View Bukti berikutnya
+                setTimeout(() => {
+                    prosesSatuKali();
+                }, 1000);
+            }, 1500);
+            return;
+        }
+
+        // Jika semua view bukti sudah diklik, klik Selanjutnya
+        const btnSelanjutnya = Array.from(document.querySelectorAll('button')).find(
+            btn => (btn.textContent || '').trim().toLowerCase() === 'selanjutnya' && btn.classList.contains('btn-primary')
+        );
+        
+        if (btnSelanjutnya) {
+            btnSelanjutnya.click();
+            
+            // Lanjut loop berikutnya setelah jeda 1.5 detik agar halaman/modal baru sempat dimuat
+            setTimeout(() => {
+                prosesSatuKali();
+            }, 1500);
+        } else {
+            console.log('Tombol Selanjutnya tidak ditemukan. Menjalankan proses akhir APL02...');
+            
+            // 1. Pilih REKOMENDASI "Review"
+            const selects = document.querySelectorAll('select');
+            selects.forEach(sel => {
+                const optReview = Array.from(sel.options).find(opt => (opt.text || '').toLowerCase().includes('review'));
+                if (optReview) {
+                    sel.value = optReview.value;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            setTimeout(() => {
+                // 2. Klik "Pilih Metode Uji & MUK"
+                const btnPilihMetode = Array.from(document.querySelectorAll('button')).find(
+                    btn => (btn.textContent || '').includes('Pilih Metode Uji')
+                );
+                if (btnPilihMetode) btnPilihMetode.click();
+
+                // Helper pencari elemen yang secara fisik terlihat di layar (bukan cuma di DOM)
+                const getVisibleElements = (selector) => {
+                    return Array.from(document.querySelectorAll(selector)).filter(el => {
+                        const rect = el.getBoundingClientRect();
+                        return rect.width > 0 && rect.height > 0 && 
+                               rect.left >= 0 && rect.right <= (window.innerWidth || document.documentElement.clientWidth);
+                    });
+                };
+
+                // Fungsi reusable untuk mencoba klik radio button sampai tombol Lanjut aktif
+                const tryClickRadioAndLanjut = (onSuccess) => {
+                    let attempts = 0;
+                    const interval = setInterval(() => {
+                        attempts++;
+                        
+                        // Klik radio button HANYA baris pertama yang terlihat di layar
+                        const radios = getVisibleElements('td.text-center div[style*="cursor: pointer"]');
+                        if (radios.length > 0) {
+                            const r = radios[0];
+                            r.click();
+                            if(r.firstChild) r.firstChild.click();
+                            r.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+                            r.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+                        }
+
+                        // Cari tombol Lanjut
+                        const btnLanjut = getVisibleElements('button').find(
+                            btn => (btn.textContent || '').trim().includes('Lanjut') && btn.classList.contains('btn-primary')
+                        );
+
+                        // Cek apakah tombol Lanjut sudah bisa diklik (tidak disabled)
+                        if (btnLanjut && !btnLanjut.disabled && !btnLanjut.classList.contains('disabled') && !btnLanjut.hasAttribute('disabled')) {
+                            clearInterval(interval);
+                            btnLanjut.click();
+                            setTimeout(onSuccess, 1500); // jeda 1.5 detik untuk animasi pindah step
+                        } else if (attempts > 30) {
+                            clearInterval(interval);
+                            console.log('Timeout menunggu tombol Lanjut aktif');
+                        }
+                    }, 500);
+                };
+
+                setTimeout(() => {
+                    // 3 & 4. Klik div radio pertama lalu Lanjut
+                    tryClickRadioAndLanjut(() => {
+                        
+                        // 5 & 6. Klik div radio kedua lalu Lanjut
+                        tryClickRadioAndLanjut(() => {
+                            
+                            // 7. Klik Simpan pertama (di dalam popup)
+                            const btnSimpan1 = getVisibleElements('button.btn-success').find(btn => btn.innerHTML.includes('fa-save'));
+                            if (btnSimpan1) btnSimpan1.click();
+
+                            // 8. Klik Simpan terakhir (biasanya di form utama)
+                            // Menunggu 2.5 detik untuk animasi popup menutup
+                            setTimeout(() => {
+                                let attemptsSimpan = 0;
+                                const intervalSimpan = setInterval(() => {
+                                    attemptsSimpan++;
+                                    const btnSimpan2 = getVisibleElements('button.btn-success').find(
+                                        btn => (btn.textContent || '').trim() === 'Simpan' && !btn.innerHTML.includes('fa-save')
+                                    );
+                                    
+                                    // Cek kalau tombol ada dan tidak disabled
+                                    if (btnSimpan2 && !btnSimpan2.disabled && !btnSimpan2.classList.contains('disabled')) {
+                                        clearInterval(intervalSimpan);
+                                        btnSimpan2.click();
+                                        
+                                        setTimeout(() => {
+                                            console.log('Proses Keseluruhan Auto APL02 Selesai!');
+                                        }, 500);
+                                    } else if (attemptsSimpan > 20) {
+                                        // Timeout 10 detik
+                                        clearInterval(intervalSimpan);
+                                        console.log('Timeout menunggu tombol Simpan terakhir');
+                                    }
+                                }, 500);
+                            }, 2500); // jeda awal 2.5 detik khusus untuk loading/animasi penutup popup
+                        });
+                    });
+                }, 1500); 
+            }, 1000);
+        }
+    }
+    
+    // Mulai siklus loop pertama
+    prosesSatuKali();
 }
 
 // --- FITUR 3: CENTANG IYA / TIDAK BERDASARKAN URUTAN KOLOM ---
@@ -152,18 +376,44 @@ document.getElementById('btnPilihTuk').addEventListener('click', async () => {
     chrome.scripting.executeScript({ target: { tabId: tab.id }, func: prosesPilihTuk });
 });
 
-function prosesPilihTuk() {
-    // Cari semua elemen dropdown <select>
-    document.querySelectorAll('select').forEach(select => {
-        // Cari opsi di dalam dropdown tersebut yang nilainya persis "Sesuai"
-        const opsiSesuai = Array.from(select.options).find(opt => opt.value === 'Sesuai');
+function simulateReactClick(element) {
+    if (!element) return;
+    element.click();
+    element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+    element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
+}
 
-        // Jika opsi "Sesuai" ditemukan, pilih opsi tersebut
-        if (opsiSesuai) {
-            select.value = 'Sesuai';
-            select.dispatchEvent(new Event('change', { bubbles: true }));
+function getItemsToClick() {
+    const spans = document.querySelectorAll('span');
+    const itemsToClick = [];
+    spans.forEach(span => {
+        if (span.textContent.trim().toLowerCase() === 'sesuai') {
+            if (span.parentElement) itemsToClick.push(span.parentElement);
         }
     });
+    return itemsToClick;
+}
+
+function prosesPilihTuk() {
+    const itemsToClick = getItemsToClick();
+    alert('Menjalankan Pilih TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
+
+    let i = 0;
+    function clickNext() {
+        if (i < itemsToClick.length) {
+            const parentDiv = itemsToClick[i];
+            const innerBox = parentDiv.firstElementChild;
+            const spanEl = parentDiv.lastElementChild;
+            
+            simulateReactClick(parentDiv);
+            simulateReactClick(innerBox);
+            simulateReactClick(spanEl);
+            
+            i++;
+            setTimeout(clickNext, 50);
+        }
+    }
+    clickNext();
 }
 
 // --- FITUR 8: SAVE TUK ---
@@ -173,29 +423,72 @@ document.getElementById('btnSaveTuk').addEventListener('click', async () => {
 });
 
 function prosesSaveTuk() {
-    // 1. Lakukan proses yang persis sama dengan "Pilih TUK"
-    document.querySelectorAll('select').forEach(select => {
-        const opsiSesuai = Array.from(select.options).find(opt => opt.value === 'Sesuai');
-        if (opsiSesuai) {
-            select.value = 'Sesuai';
-            select.dispatchEvent(new Event('change', { bubbles: true }));
+    const itemsToClick = getItemsToClick();
+    alert('Menjalankan Save TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
+
+    let i = 0;
+    function clickNext() {
+        if (i < itemsToClick.length) {
+            const parentDiv = itemsToClick[i];
+            const innerBox = parentDiv.firstElementChild;
+            const spanEl = parentDiv.lastElementChild;
+            
+            simulateReactClick(parentDiv);
+            simulateReactClick(innerBox);
+            simulateReactClick(spanEl);
+            
+            i++;
+            setTimeout(clickNext, 50);
+        } else {
+            setTimeout(() => {
+                const btnSubmit = document.querySelector('button[type="submit"]');
+                if (btnSubmit) {
+                    btnSubmit.click();
+                    setTimeout(() => {
+                        window.history.back();
+                    }, 3000);
+                } else {
+                    alert('Tombol Submit tidak ditemukan!');
+                }
+            }, 2000);
         }
-    });
-
-    // 2. Cari tombol dengan atribut type="submit"
-    const btnSubmit = document.querySelector('button[type="submit"]');
-
-    if (btnSubmit) {
-        // 3. Klik tombol submit
-        btnSubmit.click();
-
-        // 4. Tunggu 3 detik (3000 milidetik), lalu jalankan perintah kembali ke halaman sebelumnya
-        setTimeout(() => {
-            window.history.back();
-        }, 3000);
-
-    } else {
-        // Beri peringatan jika tombol submit tidak ada di halaman tersebut
-        alert('Tombol Submit tidak ditemukan!');
     }
+    clickNext();
+}
+
+// --- FITUR BARU: AUTO TUK ---
+document.getElementById('btnAutoTuk')?.addEventListener('click', async () => {
+    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, func: prosesAutoTuk });
+});
+
+function prosesAutoTuk() {
+    const itemsToClick = getItemsToClick();
+    alert('Menjalankan Auto TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
+
+    let i = 0;
+    function clickNext() {
+        if (i < itemsToClick.length) {
+            const parentDiv = itemsToClick[i];
+            const innerBox = parentDiv.firstElementChild;
+            const spanEl = parentDiv.lastElementChild;
+            
+            simulateReactClick(parentDiv);
+            simulateReactClick(innerBox);
+            simulateReactClick(spanEl);
+            
+            i++;
+            setTimeout(clickNext, 50);
+        } else {
+            setTimeout(() => {
+                const btnSubmit = document.querySelector('button[type="submit"]');
+                if (btnSubmit) {
+                    btnSubmit.click();
+                } else {
+                    console.log('Tombol Submit tidak ditemukan');
+                }
+            }, 2000);
+        }
+    }
+    clickNext();
 }

@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "N3 Automation",
-    "version": "1.0",
+    "version": "1.1",
     "description": "Memudahkan pekerjaan anda",
     "icons": {
         "16": "icon.png",
@@ -16,8 +16,12 @@
             "128": "icon.png"
         }
     },
+    "background": {
+        "service_worker": "background.js"
+    },
     "permissions": [
         "activeTab",
-        "scripting"
+        "scripting",
+        "contextMenus"
     ]
 }
