@@ -378,39 +378,42 @@ document.getElementById('btnPilihTuk').addEventListener('click', async () => {
 
 function simulateReactClick(element) {
     if (!element) return;
-    element.click();
-    element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
-    element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
-}
-
-function getItemsToClick() {
-    const spans = document.querySelectorAll('span');
-    const itemsToClick = [];
-    spans.forEach(span => {
-        if (span.textContent.trim().toLowerCase() === 'sesuai') {
-            if (span.parentElement) itemsToClick.push(span.parentElement);
-        }
+    const events = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+    events.forEach(type => {
+        const ev = new MouseEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            buttons: 1
+        });
+        element.dispatchEvent(ev);
     });
-    return itemsToClick;
 }
 
 function prosesPilihTuk() {
-    const itemsToClick = getItemsToClick();
-    alert('Menjalankan Pilih TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
-
+    function getDiv(idx) {
+        const spans = document.querySelectorAll('span');
+        let c = 0;
+        for (let s of spans) {
+            if (s.textContent.trim() === 'Sesuai') {
+                if (c === idx) return s.parentElement;
+                c++;
+            }
+        }
+        return null;
+    }
+    let total = 0;
+    document.querySelectorAll('span').forEach(s => {
+        if (s.textContent.trim() === 'Sesuai') total++;
+    });
+    alert('Menjalankan Pilih TUK...\nDitemukan ' + total + ' baris.');
     let i = 0;
     function clickNext() {
-        if (i < itemsToClick.length) {
-            const parentDiv = itemsToClick[i];
-            const innerBox = parentDiv.firstElementChild;
-            const spanEl = parentDiv.lastElementChild;
-            
-            simulateReactClick(parentDiv);
-            simulateReactClick(innerBox);
-            simulateReactClick(spanEl);
-            
+        if (i < total) {
+            const div = getDiv(i);
+            if (div) div.click();
             i++;
-            setTimeout(clickNext, 50);
+            setTimeout(clickNext, 300);
         }
     }
     clickNext();
@@ -423,22 +426,29 @@ document.getElementById('btnSaveTuk').addEventListener('click', async () => {
 });
 
 function prosesSaveTuk() {
-    const itemsToClick = getItemsToClick();
-    alert('Menjalankan Save TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
-
+    function getDiv(idx) {
+        const spans = document.querySelectorAll('span');
+        let c = 0;
+        for (let s of spans) {
+            if (s.textContent.trim() === 'Sesuai') {
+                if (c === idx) return s.parentElement;
+                c++;
+            }
+        }
+        return null;
+    }
+    let total = 0;
+    document.querySelectorAll('span').forEach(s => {
+        if (s.textContent.trim() === 'Sesuai') total++;
+    });
+    alert('Menjalankan Save TUK...\nDitemukan ' + total + ' baris.');
     let i = 0;
     function clickNext() {
-        if (i < itemsToClick.length) {
-            const parentDiv = itemsToClick[i];
-            const innerBox = parentDiv.firstElementChild;
-            const spanEl = parentDiv.lastElementChild;
-            
-            simulateReactClick(parentDiv);
-            simulateReactClick(innerBox);
-            simulateReactClick(spanEl);
-            
+        if (i < total) {
+            const div = getDiv(i);
+            if (div) div.click();
             i++;
-            setTimeout(clickNext, 50);
+            setTimeout(clickNext, 300);
         } else {
             setTimeout(() => {
                 const btnSubmit = document.querySelector('button[type="submit"]');
@@ -450,7 +460,7 @@ function prosesSaveTuk() {
                 } else {
                     alert('Tombol Submit tidak ditemukan!');
                 }
-            }, 2000);
+            }, 1000);
         }
     }
     clickNext();
@@ -463,22 +473,29 @@ document.getElementById('btnAutoTuk')?.addEventListener('click', async () => {
 });
 
 function prosesAutoTuk() {
-    const itemsToClick = getItemsToClick();
-    alert('Menjalankan Auto TUK...\nDitemukan ' + itemsToClick.length + ' baris.');
-
+    function getDiv(idx) {
+        const spans = document.querySelectorAll('span');
+        let c = 0;
+        for (let s of spans) {
+            if (s.textContent.trim() === 'Sesuai') {
+                if (c === idx) return s.parentElement;
+                c++;
+            }
+        }
+        return null;
+    }
+    let total = 0;
+    document.querySelectorAll('span').forEach(s => {
+        if (s.textContent.trim() === 'Sesuai') total++;
+    });
+    alert('Menjalankan Auto TUK...\nDitemukan ' + total + ' baris.');
     let i = 0;
     function clickNext() {
-        if (i < itemsToClick.length) {
-            const parentDiv = itemsToClick[i];
-            const innerBox = parentDiv.firstElementChild;
-            const spanEl = parentDiv.lastElementChild;
-            
-            simulateReactClick(parentDiv);
-            simulateReactClick(innerBox);
-            simulateReactClick(spanEl);
-            
+        if (i < total) {
+            const div = getDiv(i);
+            if (div) div.click();
             i++;
-            setTimeout(clickNext, 50);
+            setTimeout(clickNext, 300);
         } else {
             setTimeout(() => {
                 const btnSubmit = document.querySelector('button[type="submit"]');
@@ -487,7 +504,7 @@ function prosesAutoTuk() {
                 } else {
                     console.log('Tombol Submit tidak ditemukan');
                 }
-            }, 2000);
+            }, 1000);
         }
     }
     clickNext();
