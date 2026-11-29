@@ -53,7 +53,14 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({
         id: "centang_ak02",
         parentId: "n3_automation",
-        title: "✔ Centang Observasi & Tertulis AK02",
+        title: "✔ Centang Observasi, Lisan & Tertulis AK02",
+        contexts: ["all"]
+    });
+
+    chrome.contextMenus.create({
+        id: "centang_dit",
+        parentId: "n3_automation",
+        title: "DIT",
         contexts: ["all"]
     });
 
@@ -101,7 +108,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     } else if (info.menuItemId === "isi_textarea") {
         chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillTextareas });
     } else if (info.menuItemId === "centang_ak02") {
-        chrome.scripting.executeScript({ target: { tabId: tab.id }, func: checkMultipleColumns, args: [[0, 4]] });
+        chrome.scripting.executeScript({ target: { tabId: tab.id }, func: checkMultipleColumns, args: [[0, 3, 4]] });
+    } else if (info.menuItemId === "centang_dit") {
+        chrome.scripting.executeScript({ target: { tabId: tab.id }, func: checkMultipleColumns, args: [[4, 5]] });
     } else if (info.menuItemId === "proses_ak06") {
         chrome.scripting.executeScript({ target: { tabId: tab.id }, func: prosesAk06 });
     } else if (info.menuItemId === "pilih_tuk") {
@@ -222,87 +231,8 @@ function autoClickViewBukti() {
                         );
                         if (btnPilihMetode) btnPilihMetode.click();
 
-                        // Helper pencari elemen yang secara fisik terlihat di layar (bukan cuma di DOM)
-                        const getVisibleElements = (selector) => {
-                            return Array.from(document.querySelectorAll(selector)).filter(el => {
-                                const rect = el.getBoundingClientRect();
-                                return rect.width > 0 && rect.height > 0 && 
-                                       rect.left >= 0 && rect.right <= (window.innerWidth || document.documentElement.clientWidth);
-                            });
-                        };
-
-                        // Fungsi reusable untuk mencoba klik radio button sampai tombol Lanjut aktif
-                        const tryClickRadioAndLanjut = (onSuccess) => {
-                            let attempts = 0;
-                            const interval = setInterval(() => {
-                                attempts++;
-                                
-                                // Klik radio button HANYA baris pertama yang terlihat di layar
-                                const radios = getVisibleElements('td.text-center div[style*="cursor: pointer"]');
-                                if (radios.length > 0) {
-                                    const r = radios[0];
-                                    r.click();
-                                    if(r.firstChild) r.firstChild.click();
-                                    r.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-                                    r.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-                                }
-
-                                // Cari tombol Lanjut
-                                const btnLanjut = getVisibleElements('button').find(
-                                    btn => (btn.textContent || '').trim().includes('Lanjut') && btn.classList.contains('btn-primary')
-                                );
-
-                                // Cek apakah tombol Lanjut sudah bisa diklik (tidak disabled)
-                                if (btnLanjut && !btnLanjut.disabled && !btnLanjut.classList.contains('disabled') && !btnLanjut.hasAttribute('disabled')) {
-                                    clearInterval(interval);
-                                    btnLanjut.click();
-                                    setTimeout(onSuccess, 1500); // jeda 1.5 detik untuk animasi pindah step
-                                } else if (attempts > 30) {
-                                    clearInterval(interval);
-                                    console.log('Timeout menunggu tombol Lanjut aktif');
-                                }
-                            }, 500);
-                        };
-
-                        setTimeout(() => {
-                            // 3 & 4. Klik div radio pertama lalu Lanjut
-                            tryClickRadioAndLanjut(() => {
-                                
-                                // 5 & 6. Klik div radio kedua lalu Lanjut
-                                tryClickRadioAndLanjut(() => {
-                                    
-                                    // 7. Klik Simpan pertama (di dalam popup)
-                                    const btnSimpan1 = getVisibleElements('button.btn-success').find(btn => btn.innerHTML.includes('fa-save'));
-                                    if (btnSimpan1) btnSimpan1.click();
-
-                                    // 8. Klik Simpan terakhir (biasanya di form utama)
-                                    // Menunggu 2.5 detik untuk animasi popup menutup
-                                    setTimeout(() => {
-                                        let attemptsSimpan = 0;
-                                        const intervalSimpan = setInterval(() => {
-                                            attemptsSimpan++;
-                                            const btnSimpan2 = getVisibleElements('button.btn-success').find(
-                                                btn => (btn.textContent || '').trim() === 'Simpan' && !btn.innerHTML.includes('fa-save')
-                                            );
-                                            
-                                            // Cek kalau tombol ada dan tidak disabled
-                                            if (btnSimpan2 && !btnSimpan2.disabled && !btnSimpan2.classList.contains('disabled')) {
-                                                clearInterval(intervalSimpan);
-                                                btnSimpan2.click();
-                                                
-                                                setTimeout(() => {
-                                                    console.log('Proses Keseluruhan Auto APL02 Selesai!');
-                                                }, 500);
-                                            } else if (attemptsSimpan > 20) {
-                                                // Timeout 10 detik
-                                                clearInterval(intervalSimpan);
-                                                console.log('Timeout menunggu tombol Simpan terakhir');
-                                            }
-                                        }, 500);
-                                    }, 2500); // jeda awal 2.5 detik khusus untuk loading/animasi penutup popup
-                                });
-                            });
-                        }, 1500); 
+                        // Langkah pilih metode uji / observasi dimatikan: proses berhenti di sini
+                        console.log('Auto APL02 selesai: Review dipilih & tombol Pilih Metode Uji diklik'); 
                     }, 1000);
                 }
             }, 1000);
@@ -349,6 +279,56 @@ function checkMultipleColumns(indices) {
             });
         }
     });
+
+    // Pilih Rekomendasi hasil asesmen: "Kompeten"
+    const radioKompeten = document.querySelector('input[name="rekomendasi"][value="kompeten"]') || document.getElementById('kompeten');
+    if (radioKompeten && !radioKompeten.checked) {
+        radioKompeten.removeAttribute('disabled');
+        radioKompeten.disabled = false;
+        radioKompeten.click();
+    }
+
+    // Helper pengisian textarea yang kompatibel dengan React controlled input
+    const setTextareaValue = (el, value) => {
+        if (!el) return;
+        el.removeAttribute('disabled');
+        el.disabled = false;
+        const nativeSetter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+        if (nativeSetter) {
+            nativeSetter.call(el, value);
+        } else {
+            el.value = value;
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    // Isi Tindak Lanjut & Komentar (jeda singkat setelah klik radio agar tidak tertimpa re-render)
+    setTimeout(() => {
+        const tindakLanjut = document.querySelector('textarea[name="tindakLanjut"]');
+        setTextareaValue(tindakLanjut, 'Tidak ada');
+
+        const catatanTambahan = document.querySelector('textarea[name="catatanTambahan"]');
+        setTextareaValue(
+            catatanTambahan,
+            'Seluruh Kriteria Unjuk Kerja (KUK) terpenuhi secara konsisten berdasarkan bukti-bukti asesmen yang dikumpulkan.'
+        );
+
+        // Klik tombol tanda tangan di dalam card Asesor jika masih ada (belum muncul gambar TTD)
+        setTimeout(() => {
+            const asesorCard = Array.from(document.querySelectorAll('.card-body')).find(card => {
+                const heading = card.querySelector('h6');
+                return heading && heading.textContent.trim().toLowerCase().includes('asesor');
+            });
+
+            if (asesorCard && !asesorCard.querySelector('img')) {
+                const btnTtd = asesorCard.querySelector('button:not([disabled])') || asesorCard.querySelector('button');
+                if (btnTtd) {
+                    btnTtd.click();
+                }
+            }
+        }, 200);
+    }, 100);
 }
 
 function prosesAk06() {
