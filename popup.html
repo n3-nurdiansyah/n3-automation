@@ -1,108 +1,387 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
+    <title>N3 Automation</title>
     <style>
+        :root {
+            --bg: #f4f6fa;
+            --card: #ffffff;
+            --text: #1e2533;
+            --muted: #6b7486;
+            --border: #e3e7ee;
+            --hover: #f0f3f8;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef0ff;
+            --success: #16a34a;
+            --success-soft: #e8f7ee;
+            --danger: #dc2626;
+            --danger-soft: #fdecec;
+            --warn: #b45309;
+            --warn-soft: #fff4e0;
+            --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12151c;
+                --card: #1b1f29;
+                --text: #e7eaf0;
+                --muted: #8b93a5;
+                --border: #2a303d;
+                --hover: #232835;
+                --primary: #6d68f0;
+                --primary-hover: #7f7bf5;
+                --primary-soft: #262a48;
+                --success: #34c46a;
+                --success-soft: #17301f;
+                --danger: #f06363;
+                --danger-soft: #3a1d1f;
+                --warn: #f0a640;
+                --warn-soft: #3a2a14;
+                --shadow: none;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            width: 240px;
-            padding: 15px;
-            font-family: system-ui, sans-serif;
-            text-align: center;
+            width: 320px;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        /* ---------- Header ---------- */
+        header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+        }
+
+        header img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 0;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .version {
+            margin-left: auto;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        /* ---------- Content ---------- */
+        main {
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
+            max-height: 470px;
+            overflow-y: auto;
         }
 
-        button {
-            padding: 10px 12px;
-            color: white;
-            border: none;
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 2px 8px;
+        }
+
+        .tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 2px 7px;
             border-radius: 6px;
+        }
+
+        .card-head span:last-child {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* ---------- Buttons ---------- */
+        button {
+            all: unset;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
             cursor: pointer;
-            font-weight: bold;
-            transition: opacity 0.2s;
-            font-size: 13px;
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: background .15s, border-color .15s, transform .05s;
         }
 
         button:hover {
-            opacity: 0.8;
+            background: var(--hover);
         }
 
-        .btn-blue {
-            background: #2563eb;
+        button:active {
+            transform: scale(.98);
         }
 
-        .btn-green {
-            background: #16a34a;
+        button:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
         }
 
-        .btn-purple {
-            background: #7c3aed;
+        button .ico {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
         }
 
-        .btn-cyan {
-            background: #0891b2;
+        button .txt {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
         }
 
-        .btn-red {
-            background: #dc2626;
+        button small {
+            font-weight: 400;
+            font-size: 11px;
+            color: var(--muted);
         }
 
-        .btn-orange {
-            background: #f97316;
+        button.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
         }
 
-        .btn-teal {
-            background: #0d9488;
+        button.primary:hover {
+            background: var(--primary-hover);
         }
 
-        /* Warna baru untuk AK06 */
+        button.primary small {
+            color: rgba(255, 255, 255, .8);
+        }
 
-        .row-btn {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+        button.ok {
+            color: var(--success);
+            background: var(--success-soft);
+            border-color: transparent;
+        }
+
+        button.no {
+            color: var(--danger);
+            background: var(--danger-soft);
+            border-color: transparent;
+        }
+
+        button.ok:hover,
+        button.no:hover {
+            filter: brightness(.97);
+        }
+
+        .badge {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--warn);
+            background: var(--warn-soft);
+            padding: 1px 6px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        button.primary .badge {
+            color: #fff;
+            background: rgba(255, 255, 255, .2);
+        }
+
+        /* ---------- Status bar ---------- */
+        footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--card);
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+        }
+
+        footer.success .dot {
+            background: var(--success);
+        }
+
+        footer.error .dot {
+            background: var(--danger);
+        }
+
+        footer.error {
+            color: var(--danger);
+        }
+
+        footer.busy .dot {
+            background: var(--primary);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .3;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="row-btn">
-        <button id="clickBtn" class="btn-green">View Bukti</button>
-        <button id="autoApl02Btn" class="btn-purple">Auto APL02</button>
-    </div>
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+    <header>
+        <img src="icon.png" alt="">
+        <div>
+            <h1>N3 Automation</h1>
+            <p>Pilih aksi sesuai halaman yang dibuka</p>
+        </div>
+        <span class="version">v1.1</span>
+    </header>
 
-    <button id="fillBtn" class="btn-blue">Isi Input IA01</button>
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+    <main>
+        <!-- APL02 -->
+        <section class="card">
+            <div class="card-head"><span class="tag">APL02</span><span>Bukti Asesi</span></div>
+            <div class="stack">
+                <button id="autoApl02Btn" class="primary">
+                    <span class="ico">⚡</span>
+                    <span class="txt">Auto APL02<small>Buka semua bukti, lanjut, pilih Review</small></span>
+                </button>
+                <button id="clickBtn">
+                    <span class="ico">👁</span>
+                    <span class="txt">View Bukti<small>Buka semua bukti di halaman ini</small></span>
+                </button>
+            </div>
+        </section>
 
-    <div class="row-btn">
-        <button id="checkIyaBtn" class="btn-cyan">✔ Semua</button>
-        <button id="checkTidakBtn" class="btn-red">✖ Semua</button>
-    </div>
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+        <!-- IA01 -->
+        <section class="card">
+            <div class="card-head"><span class="tag">IA01</span><span>Ceklis Observasi</span></div>
+            <div class="stack">
+                <button id="fillBtn">
+                    <span class="ico">✏️</span>
+                    <span class="txt">Isi Semua Input<small>Isi kolom teks yang kosong</small></span>
+                </button>
+                <div class="grid">
+                    <button id="checkIyaBtn" class="ok"><span class="ico">✔</span>Ya Semua</button>
+                    <button id="checkTidakBtn" class="no"><span class="ico">✖</span>Tidak Semua</button>
+                </div>
+            </div>
+        </section>
 
-    <button id="fillTextareaBtn" class="btn-purple">Isi Input IA03</button>
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+        <!-- IA03 -->
+        <section class="card">
+            <div class="card-head"><span class="tag">IA03</span><span>Pertanyaan Pendukung</span></div>
+            <button id="fillTextareaBtn">
+                <span class="ico">📝</span>
+                <span class="txt">Isi Semua Jawaban<small>"Sudah terwakilkan saat observasi"</small></span>
+            </button>
+        </section>
 
-    <button id="checkMatriksBtn" class="btn-orange">✔ Centang Observasi, Lisan & Tertulis AK02</button>
-    <button id="checkDitBtn" class="btn-orange">DIT</button>
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+        <!-- AK02 -->
+        <section class="card">
+            <div class="card-head"><span class="tag">AK02</span><span>Rekaman Asesmen</span></div>
+            <div class="stack">
+                <button id="checkMatriksBtn">
+                    <span class="ico">☑️</span>
+                    <span class="txt">Observasi, Lisan &amp; Tertulis<small>Centang + Kompeten + isi catatan</small></span>
+                </button>
+                <button id="checkDitBtn">
+                    <span class="ico">☑️</span>
+                    <span class="txt">DIT<small>Tertulis &amp; Kerja + Kompeten</small></span>
+                </button>
+            </div>
+        </section>
 
-    <button id="btnAk06" class="btn-teal">🚀 Proses Otomatis AK06</button>
+        <!-- AK06 -->
+        <section class="card">
+            <div class="card-head"><span class="tag">AK06</span><span>Peninjauan Asesmen</span></div>
+            <button id="btnAk06" class="primary">
+                <span class="ico">🚀</span>
+                <span class="txt">Proses Otomatis AK06<small>Centang, isi, pilih &amp; simpan</small></span>
+            </button>
+        </section>
 
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
+        <!-- TUK -->
+        <section class="card">
+            <div class="card-head"><span class="tag">TUK</span><span>Verifikasi TUK</span></div>
+            <button id="btnAutoTuk" class="primary">
+                <span class="ico">⚡</span>
+                <span class="txt">Auto TUK<small>Sesuai + Layak + foto dari clipboard, lalu submit</small></span>
+                <span class="badge">Submit</span>
+            </button>
+        </section>
+    </main>
 
-    <div class="row-btn">
-        <button id="btnPilihTuk" class="btn-cyan">Pilih TUK</button>
-        <button id="btnSaveTuk" class="btn-blue">Save TUK</button>
-    </div>
+    <footer id="status">
+        <span class="dot"></span>
+        <span id="statusText">Siap digunakan</span>
+    </footer>
 
-    <hr style="width: 100%; border: 0.5px solid #ccc; margin: 5px 0;">
-
-    <button id="btnAutoTuk" class="btn-green">Auto TUK</button>
-
+    <script src="actions.js"></script>
     <script src="popup.js"></script>
 </body>
 
